@@ -18,12 +18,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   
-  <title>AI Platform Engineering: How MLOps became platform engineering | Ravikanth Chaganti</title>
+  <title>The AAIF Ecosystem: 10 Projects, One Agent Stack | Ravikanth Chaganti</title>
 
   
-  <meta name="description" content="There is a particular kind of engineering pain that comes from inheriting someone else&rsquo;s model. You get a file. You get a requirements.txt that no longer resolves. And you get a number, 94% accuracy, that you have no way to reproduce, because the data that produced it lived in a notebook cell that has since been overwritten.
-For most of the 2010s, that was the state of the art.
-In the previous post, we established that AI platforms are not web platforms with a GPU bolted on. But that leaves an obvious objection: we already had a discipline for operationalizing machine learning. We called it MLOps, we spent years building it, and it worked. Why isn&rsquo;t it enough?">
+  <meta name="description" content="In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic&rsquo;s Model Context Protocol (MCP), Block&rsquo;s goose and OpenAI&rsquo;s AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack.
+In general, every agent platform has to answer the same handful of questions:
+
+What does the agent know before it starts?
+How does it reach models, tools and other agents?
+Who governs that traffic?
+Where does the agent run its code, and where does it learn?
+
+Each AAIF project answers one of these questions. In this article, part of a series on AAIF-hosted projects, I intend to map all ten existing projects onto that stack, show where they connect and overlap, and suggest where to start depending on what you build. In this series, I work through the projects hands-on, from an infrastructure architect&rsquo;s point of view: deployment, governance and running them in production.">
   <meta name="author" content="Ravikanth Chaganti">
 
   
@@ -32,40 +38,52 @@ In the previous post, we established that AI platforms are not web platforms wit
   
 
   
-  <meta property="og:title" content="AI Platform Engineering: How MLOps became platform engineering">
-  <meta property="og:description" content="There is a particular kind of engineering pain that comes from inheriting someone else&rsquo;s model. You get a file. You get a requirements.txt that no longer resolves. And you get a number, 94% accuracy, that you have no way to reproduce, because the data that produced it lived in a notebook cell that has since been overwritten.
-For most of the 2010s, that was the state of the art.
-In the previous post, we established that AI platforms are not web platforms with a GPU bolted on. But that leaves an obvious objection: we already had a discipline for operationalizing machine learning. We called it MLOps, we spent years building it, and it worked. Why isn&rsquo;t it enough?">
+  <meta property="og:title" content="The AAIF Ecosystem: 10 Projects, One Agent Stack">
+  <meta property="og:description" content="In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic&rsquo;s Model Context Protocol (MCP), Block&rsquo;s goose and OpenAI&rsquo;s AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack.
+In general, every agent platform has to answer the same handful of questions:
+
+What does the agent know before it starts?
+How does it reach models, tools and other agents?
+Who governs that traffic?
+Where does the agent run its code, and where does it learn?
+
+Each AAIF project answers one of these questions. In this article, part of a series on AAIF-hosted projects, I intend to map all ten existing projects onto that stack, show where they connect and overlap, and suggest where to start depending on what you build. In this series, I work through the projects hands-on, from an infrastructure architect&rsquo;s point of view: deployment, governance and running them in production.">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://ravichaganti.com/blog/ai-platform-engineering-how-mlops-became-platform-engineering/">
+  <meta property="og:url" content="https://ravichaganti.com/blog/aaif-eco-system-one-agent-stack/">
   <meta property="og:site_name" content="Ravikanth Chaganti">
   <meta property="og:locale" content="en_US">
   
-  <meta property="og:image" content="https://ravichaganti.com/images/aip-cover.jpg">
+  <meta property="og:image" content="https://ravichaganti.com/images/default-post.svg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AI Platform Engineering: How MLOps became platform engineering">
+  <meta property="og:image:alt" content="The AAIF Ecosystem: 10 Projects, One Agent Stack">
 
   
   
-    <meta property="article:published_time" content="2026-02-06T00:00:00Z">
-    <meta property="article:modified_time" content="2026-02-06T00:00:00Z">
+    <meta property="article:published_time" content="2026-11-30T00:00:00Z">
+    <meta property="article:modified_time" content="2026-11-30T00:00:00Z">
     <meta property="article:author" content="Ravikanth Chaganti">
-    <meta property="article:section" content="AI Platform">
-    
+    <meta property="article:section" content="Agents">
+    <meta property="article:tag" content="agents"><meta property="article:tag" content="aaif">
   
 
   
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AI Platform Engineering: How MLOps became platform engineering">
-  <meta name="twitter:description" content="There is a particular kind of engineering pain that comes from inheriting someone else&rsquo;s model. You get a file. You get a requirements.txt that no longer resolves. And you get a number, 94% accuracy, that you have no way to reproduce, because the data that produced it lived in a notebook cell that has since been overwritten.
-For most of the 2010s, that was the state of the art.
-In the previous post, we established that AI platforms are not web platforms with a GPU bolted on. But that leaves an obvious objection: we already had a discipline for operationalizing machine learning. We called it MLOps, we spent years building it, and it worked. Why isn&rsquo;t it enough?">
-  <meta name="twitter:image" content="https://ravichaganti.com/images/aip-cover.jpg">
+  <meta name="twitter:title" content="The AAIF Ecosystem: 10 Projects, One Agent Stack">
+  <meta name="twitter:description" content="In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic&rsquo;s Model Context Protocol (MCP), Block&rsquo;s goose and OpenAI&rsquo;s AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack.
+In general, every agent platform has to answer the same handful of questions:
+
+What does the agent know before it starts?
+How does it reach models, tools and other agents?
+Who governs that traffic?
+Where does the agent run its code, and where does it learn?
+
+Each AAIF project answers one of these questions. In this article, part of a series on AAIF-hosted projects, I intend to map all ten existing projects onto that stack, show where they connect and overlap, and suggest where to start depending on what you build. In this series, I work through the projects hands-on, from an infrastructure architect&rsquo;s point of view: deployment, governance and running them in production.">
+  <meta name="twitter:image" content="https://ravichaganti.com/images/default-post.svg">
   <meta name="twitter:site" content="@ravikanth">
 
   
-  <link rel="canonical" href="https://ravichaganti.com/blog/ai-platform-engineering-how-mlops-became-platform-engineering/">
+  <link rel="canonical" href="https://ravichaganti.com/blog/aaif-eco-system-one-agent-stack/">
 
   
   <link rel="alternate" type="application/rss+xml" href="https://ravichaganti.com/index.xml">
@@ -97,12 +115,12 @@ In the previous post, we established that AI platforms are not web platforms wit
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "AI Platform Engineering: How MLOps became platform engineering",
-  "description": "There is a particular kind of engineering pain that comes from inheriting someone else\u0026rsquo;s model. You get a file. You get a requirements.txt that no longer resolves. And you get a number, 94% …",
-  "articleBody": "\"There is a particular kind of engineering pain that comes from inheriting someone else\\u0026rsquo;s model. You get a file. You get a requirements.txt that no longer resolves. And you get a number, 94% accuracy, that you have no way to reproduce, because the data that produced it lived in a notebook cell that has since been overwritten.\\nFor most of the 2010s, that was the state of the art.\\nIn the previous post, we established that AI platforms are not web platforms with a GPU bolted on. But that leaves an obvious objection: we already had a discipline for operationalizing machine learning. We called it MLOps, we spent years building it, and it worked. Why isn\\u0026rsquo;t it enough?\\nThe answer is that MLOps rested on an assumption that quietly ceased to hold.\\nModels as science projects Before roughly 2018, machine learning was a research practice wearing an engineering costume. Data scientists worked in notebooks on their laptops or on one shared, over-provisioned server. The deployment strategy was to serialize the model—usually a pickle file—wrap it in Flask, and hand it to a software engineer who had no idea what was inside it.\\nThere was no version control for data. No automated testing for drift. No CI for model artifacts. When something broke in production, debugging meant tracing backward through undocumented notebook cells, if they still existed.\\nThe remarkable thing is that the problem was named very early, and named precisely. In 2015, a team at Google published Hidden Technical Debt in Machine Learning Systems—the paper with the diagram everyone has since reproduced, where the box labeled \\u0026ldquo;ML Code\\u0026rdquo; is a small square surrounded by much larger boxes: configuration, data collection, feature extraction, serving infrastructure, monitoring, process management.\\nThe paper\\u0026rsquo;s argument was that the model is the easy part. The system around it is where the cost lives.\\nThat paper is over a decade old, and it is still one of the most accurate things ever written about this field. What it did not come with was tooling.\\nThe MLOps era Tooling arrived about three years later. Kubeflow\\u0026rsquo;s first release landed in April 2018; MLflow was announced at that year\\u0026rsquo;s Spark + AI Summit. Within a couple of years, there was a recognizable stack: experiment tracking, model registries, feature stores, pipeline orchestrators, and CI that tested both data and code.\\nMLOps worked. It took what software engineering had spent twenty years learning—version control, reproducible builds, automated testing, staged deployment—and applied it to a domain that had been running on notebooks and good intentions. If you have ever been handed a model with a lineage you could actually trace, you are enjoying the results of that decade.\\nBut look closely at what every one of those tools was organized around.\\nExperiment tracking assumes you are running experiments. A model registry assumes you are producing models. Feature stores assume you are engineering features for training. Pipeline orchestrators assume there is a training pipeline to orchestrate.\\nMLOps was built on the assumption that you train the model.\\nFor the entire period in which the discipline was designed, that assumption was so obviously true that nobody thought to write it down. Which is exactly what makes it dangerous. Load-bearing assumptions are invisible right up until the moment they fail.\\nThe assumption breaks Most teams building AI applications today do not train models.\\nThey take a model somebody else trained, such as Llama, Qwen, DeepSeek, or something frontier, and put it behind an API, then adapt it: prompting, retrieval, tool wiring, and occasionally a LoRA adapter fitted to a base they did not create and could not afford to.\\nWhen you stop training, the hard problems move. They do not get easier; they relocate:\\nFrom \\u0026ldquo;can I reproduce this training run?\\u0026rdquo; to \\u0026ldquo;can I serve seventy billion parameters inside a latency budget without going bankrupt?\\u0026rdquo; From \\u0026ldquo;is my feature pipeline correct?\\u0026rdquo; to \\u0026ldquo;is my KV cache actually being reused, or am I paying to recompute the same system prompt ten thousand times a day?\\u0026rdquo; From \\u0026ldquo;which experiment won?\\u0026rdquo; to \\u0026ldquo;which of my forty tenants is sitting on the GPU right now, and should they be?\\u0026rdquo; None of those are model-lifecycle questions. They are systems questions, and specifically, they are questions about hardware you cannot pretend isn\\u0026rsquo;t there.\\nThe industry\\u0026rsquo;s first attempt to name this was \\u0026ldquo;LLMOps.\\u0026rdquo; It didn\\u0026rsquo;t stick, and it deserved not to. It was the same shape of thinking with a new prefix. The problem was never that MLOps needed LLM-specific plugins. The problem was that the center of gravity had moved from the training loop to the inference runtime, and an inference runtime is a fundamentally different kind of system: long-lived, stateful, memory-bound, and expensive by the second rather than by the run.\\nMeanwhile, platform engineering grew up While MLOps was experiencing an identity crisis, a separate movement had been maturing within mainstream software engineering.\\nPlatform engineering emerged from a plain observation: infrastructure complexity is real and largely irreducible, so making every application team absorb it individually is enormously wasteful. Instead, you build a team whose product is a paved road—an internal developer platform with golden paths, sensible defaults, and self-service interfaces—and you treat the engineers who walk that road as customers rather than ticket-filers.\\nThe discipline brought a genuinely useful vocabulary: cognitive load as a thing you can budget, platform-as-product rather than platform-as-project, the golden path as an artifact you deliberately design.\\nThat thinking transfers. But it needs one important amendment before it survives contact with a GPU.\\nWhere the two meet AI platform engineering is what you get when platform engineering practice is applied to the MLOps problem domain—with the amendment.\\nClassical platform engineering aims to hide the infrastructure. That is the entire point of a PaaS: you should not need to know or care which machine your container landed on.\\nYou cannot do that with an AI platform, and more importantly, you should not try.\\nHardware characteristics leak upward into application behavior in ways that are not incidental:\\nAvailable VRAM determines the context length you can offer your users. The quantization you chose to fit the model on the box changes output quality. Batch size sits directly on the trade-off between throughput and the latency a user feels. Interconnect topology determines whether a given model can be served at acceptable speed at all. An AI platform that successfully hides all of this produces application teams who cannot reason about their own system\\u0026rsquo;s behavior. They will not understand why latency doubled, why quality drifted after a deployment, or why their bill tripled—because you carefully removed every cue.\\nSo the job is not to hide the hardware. It is to expose a curated set of hardware realities—the ones that genuinely change application design—and absorb everything else. Which realities make that list is the hardest judgment call in this discipline, and most of the rest of this series is an argument about where to draw that line.\\nWhat actually changed MLOps AI Platform Engineering Central artifact The trained model The running workload Core question Can I reproduce this? Can I serve this, affordably, to many teams? Optimizes for Reproducibility and lineage Utilization, latency, cost per token Assumes You train the model You mostly adapt and serve someone else\\u0026rsquo;s Hardware is An implementation detail A first-class design constraint Unit of work A pipeline run A long-lived service—and now, an agent session Primary consumer Data scientists Application teams One clarification worth making, because this gets overstated: MLOps did not become wrong. If you fine-tune anything, you still need experiment tracking, a registry, and honest lineage. What changed is its scope. MLOps went from being the whole discipline to a subsystem within a larger platform. This is an important one, but no longer the organizing principle.\\nKey takeaways MLOps rested on one load-bearing assumption—that you train the model—and foundation models broke it. Every tool in the classical stack is organized around a training loop that most teams no longer run. The bottleneck moved from the training loop to the inference runtime. That is a different kind of system: long-lived, stateful, memory-bound, expensive by the second. \\u0026ldquo;LLMOps\\u0026rdquo; was a renaming, not a rethink. The gap was structural, not a missing plugin. Platform engineering supplied the missing practice: golden paths, platform-as-product, cognitive load as a budget. The amendment is that you don\\u0026rsquo;t hide the hardware. You expose a curated set of the hardware realities that change application design, and absorb the rest. What\\u0026rsquo;s next We now know how the discipline came to be and why it needed a new name. That leaves the practical question: what actually goes into one of these platforms?\\nIn the next part of this series, we\\u0026rsquo;ll open it up and walk through the subsystems an AI platform is built from—what each one owns, and which ones you genuinely need on day one.\\n\"",
-  "url": "https:\/\/ravichaganti.com\/blog\/ai-platform-engineering-how-mlops-became-platform-engineering\/",
-  "datePublished": "2026-02-06T00:00:00Z",
-  "dateModified": "2026-02-06T00:00:00Z",
+  "headline": "The AAIF Ecosystem: 10 Projects, One Agent Stack",
+  "description": "In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic\u0026rsquo;s Model Context Protocol (MCP), Block\u0026rsquo;s goose and OpenAI\u0026rsquo;s AGENTS.md. …",
+  "articleBody": "\"In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic\\u0026rsquo;s Model Context Protocol (MCP), Block\\u0026rsquo;s goose and OpenAI\\u0026rsquo;s AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack.\\nIn general, every agent platform has to answer the same handful of questions:\\nWhat does the agent know before it starts? How does it reach models, tools and other agents? Who governs that traffic? Where does the agent run its code, and where does it learn? Each AAIF project answers one of these questions. In this article, part of a series on AAIF-hosted projects, I intend to map all ten existing projects onto that stack, show where they connect and overlap, and suggest where to start depending on what you build. In this series, I work through the projects hands-on, from an infrastructure architect\\u0026rsquo;s point of view: deployment, governance and running them in production.\\nAAIF grew in five steps, and each filled a gap: first tool use, then traffic, then agent-to-agent communication, then a second gateway, then skills, model APIs, sandboxes and training in one go.\\nWhen Project Contributed by Gap it filled Dec 9, 2025 MCP, goose, AGENTS.md Anthropic, Block, OpenAI Tool access, a reference agent, repo instructions for coding agents Jun 4, 2026 agentgateway Solo.io A gateway built for agent traffic Aug 17, 2026 A2A Google, via the Linux Foundation Agents talking to other agents Sep 9, 2026 Agent Router (formerly Envoy AI Gateway) Tetrate, Bloomberg An Envoy-based gateway for models and MCP tools Oct 22, 2026 Agent Skills, Open Responses, OpenEnv, OpenSandbox Anthropic, OpenAI, Hugging Face, Alibaba Reusable know-how, a common model API, training environments, safe execution The last wave matters most for the shape of the stack. Before October, AAIF covered how agents connect. After it, AAIF also covers what agents know, how they call models, where they run code and how they are trained.\\nThe agent stack Reading this image top down, we see knowledge entering the agent from above. The agent runs code in one environment and learns in another. Every call it makes to a model, a tool or another agent crosses the gateway layer. Goose sits in the runtime slot because it is the runtime AAIF hosts; any agent framework can take its place. Five of the ten are specifications, and five are running software. Keep that split in mind: you contribute to a spec through proposals, SDKs and conformance work, and to software through code, docs and deployment guides.\\nWhat the agent knows AGENTS.md is a plain Markdown file in a repository that tells coding agents how the project works: how to build, test and follow its conventions. It always loads and is deliberately simple.\\nAgent Skills packages instructions, scripts and resources into a folder that an agent loads only when a task needs it. Anthropic launched it in 2025 and donated it in October 2026; more than 70 agent platforms support the format. The difference from AGENTS.md is timing: AGENTS.md is context for every turn; a skill is a procedure pulled in on demand.\\nThe agent goose is an open-source agent written in Rust, with a desktop app, a CLI and an API. It works with 15+ model providers, runs reusable YAML workflows called recipes, and can spawn subagents. Within AAIF it plays a second role: it is where new MCP ideas, such as MCP Apps and the Agent Client Protocol (ACP), reach real users first. goose is not the only runtime you can use with the rest of the stack; it is the one AAIF hosts.\\nHow the agent reaches models Open Responses is an open specification for a multi-provider LLM API, based on OpenAI\\u0026rsquo;s Responses API. It defines a shared request and response schema, consistent streaming events and tool calls, with provider-specific extensions named so they don\\u0026rsquo;t collide. Databricks Model Serving and Vercel AI Gateway already expose it. Because it lives at the API layer, adopting it needs no change to the models themselves.\\nHow the agent connects MCP connects agents to tools and data. The 2026-07-28 release is its biggest revision since launch: the protocol core is now stateless, with no initialize handshake and no session id. Requests carry Mcp-Method and Mcp-Name headers, and an Extensions track brings in Tasks for long-running work and MCP Apps for interactive UIs.\\nA2A connects agents to other agents across frameworks and vendors. Each agent publishes an agent card describing what it can do and how to reach it, which enables discovery and task delegation. Google launched A2A in April 2025; version 1.0 shipped in March 2026 and it joined AAIF in August.\\nA simple rule: MCP is how an agent uses a tool; A2A is how an agent hands work to a peer.\\nWho governs the agent traffic agentgateway is a control plane plus a data plane written in Rust. It handles MCP, A2A, LLM, HTTP and gRPC traffic through one gateway, with authentication, RBAC, rate limits and observability. Solo.io built it using lessons from Istio\\u0026rsquo;s ztunnel.\\nAgent Router, formerly Envoy AI Gateway, is a control plane on top of Envoy. Developers get an OpenAI-compatible model API and an MCP gateway; platform teams get token limits, provider routing and automatic failover. It arrived at AAIF with stable 1.x releases and production users including Bloomberg, Tencent Cloud and Nutanix.\\nThis is a real overlap, and it comes from different directions.\\nagentgateway Agent Router Data plane New, written in Rust Envoy (\\u0026ldquo;Agent Router controls, Envoy carries\\u0026rdquo;) Traffic MCP, A2A, LLM, HTTP, gRPC OpenAI-compatible model API, MCP Design centre One gateway for API and agent traffic, per-session tool authorization Platform controls on a proven proxy: token limits, provider failover Lineage Solo.io, Istio ambient (ztunnel) Bloomberg and Tetrate, a former Envoy sub-project If you already run Envoy Gateway, Agent Router fits what you have. If you want one proxy for agent-to-agent, tool and ordinary API traffic, agentgateway is built for that. I will cover both in the same workload later in this series.\\nWhere the agent runs and learns OpenSandbox gives AI applications isolated places to run code. Its protocol is a set of OpenAPI specifications: a lifecycle API to create, pause, snapshot and delete sandboxes, and an execution API to run commands, handle files and keep sessions open. A small daemon, execd, runs inside each sandbox, with Docker and Kubernetes backends behind the same interface.\\nOpenEnv is a framework and hub for reinforcement-learning environments. Each environment is a containerized service with a Gym-style API: reset() starts an episode, step() submits an action, state() reads state. Some environments expose their tools over MCP. Its contributors include Hugging Face, Microsoft, Meta-PyTorch and Modal.\\nHow projects grow at AAIF AAIF admits projects at one of three stages: Sandbox, Growth and Impact. Sandbox arrived in September 2026 for projects that are early but real: a working implementation, an active named maintainer, and early outside interest.\\nTo move from Sandbox to Growth, a project needs production use by two unaffiliated organizations, commits from two or more organizations over six months, and a growth plan accepted by a Technical Committee sponsor. Sandbox projects get a six-month check-in and a twelve-month review, and AAIF does not fund them. For anyone choosing what to build on, this matters more than any single feature: the stage tells you how many organizations stand behind a project, not just which one donated it. To start, pick the layer closest to what you build, run that project from its own docs, and only then branch out.\\nIf you build Start with First step Apps and agents MCP, then goose Write a small MCP server in your SDK of choice and connect it to goose Coding workflows AGENTS.md, Agent Skills Add an AGENTS.md to a repo you own; package one repeated task as a skill Multi-agent systems A2A Publish an agent card for one agent and call it from another framework Platforms and infrastructure agentgateway, Agent Router Put a gateway in front of one MCP server and one model provider Secure execution OpenSandbox Run its Docker backend locally, then try the Kubernetes backend Model APIs Open Responses Read the spec against the API your app already uses Training and evaluation OpenEnv Run one environment and step through an episode To contribute, the easiest first rung is the same everywhere: follow the getting-started docs exactly and file or fix whatever trips you up. Each repo\\u0026rsquo;s CONTRIBUTING.md has the rest. For the wider ecosystem, the AAIF landscape maps the projects around these ten.\\nFollow this series to learn more about AAIF projects.\\n\"",
+  "url": "https:\/\/ravichaganti.com\/blog\/aaif-eco-system-one-agent-stack\/",
+  "datePublished": "2026-11-30T00:00:00Z",
+  "dateModified": "2026-11-30T00:00:00Z",
   "author": {
     "@type": "Person",
     "name": "Ravikanth Chaganti"
@@ -116,17 +134,19 @@ In the previous post, we established that AI platforms are not web platforms wit
   
   "image": {
     "@type": "ImageObject",
-    "url": "https:\/\/ravichaganti.com\/images\/aip-cover.jpg",
+    "url": "https:\/\/ravichaganti.com\/images\/default-post.svg",
     "width": 1200,
     "height": 630
   },
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": "https:\/\/ravichaganti.com\/blog\/ai-platform-engineering-how-mlops-became-platform-engineering\/"
+    "@id": "https:\/\/ravichaganti.com\/blog\/aaif-eco-system-one-agent-stack\/"
   },
   
-  "articleSection": "\"AI Platform\"",
+  "articleSection": "\"Agents\"",
   
+  
+  "keywords": "[\"agents\",\"aaif\"]",
   
   
   "timeRequired": "PT7M",
@@ -162,14 +182,14 @@ In the previous post, we established that AI platforms are not web platforms wit
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "AI Platform",
-      "item": "https:\/\/ravichaganti.com\/categories/ai-platform/"
+      "name": "Agents",
+      "item": "https:\/\/ravichaganti.com\/categories/agents/"
     },
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "AI Platform Engineering: How MLOps became platform engineering",
-      "item": "https:\/\/ravichaganti.com\/blog\/ai-platform-engineering-how-mlops-became-platform-engineering\/"
+      "name": "The AAIF Ecosystem: 10 Projects, One Agent Stack",
+      "item": "https:\/\/ravichaganti.com\/blog\/aaif-eco-system-one-agent-stack\/"
     }
     
     
@@ -596,14 +616,14 @@ In the previous post, we established that AI platforms are not web platforms wit
               <li><a href="/blog/" class="hover:text-primary dark:hover:text-blue-400">Blog</a></li>
               
               <li><span class="mx-2">/</span></li>
-              <li><a href="/categories/ai-platform/" class="hover:text-primary dark:hover:text-blue-400">AI Platform</a></li>
+              <li><a href="/categories/agents/" class="hover:text-primary dark:hover:text-blue-400">Agents</a></li>
               
             </ol>
           </nav>
 
           
           <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-dark-text mb-6">
-            AI Platform Engineering: How MLOps became platform engineering
+            The AAIF Ecosystem: 10 Projects, One Agent Stack
           </h1>
 
           
@@ -615,7 +635,7 @@ In the previous post, we established that AI platforms are not web platforms wit
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
               </svg>
-              <time datetime=" 2026-02-06">February 6, 2026</time>
+              <time datetime=" 2026-11-30">November 30, 2026</time>
             </div>
 
             
@@ -638,17 +658,22 @@ In the previous post, we established that AI platforms are not web platforms wit
           <div class="flex flex-wrap gap-2 mb-6">
             
             
-            <a href="/categories/ai-platform/"
+            <a href="/categories/agents/"
               class="inline-block px-3 py-1 text-sm font-medium bg-primary/10 dark:bg-primary/20 text-primary dark:text-blue-400 rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors no-underline">
-              AI Platform
+              Agents
+            </a>
+            
+            <a href="/categories/aaif/"
+              class="inline-block px-3 py-1 text-sm font-medium bg-primary/10 dark:bg-primary/20 text-primary dark:text-blue-400 rounded-full hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors no-underline">
+              AAIF
             </a>
             
             
             
             
-            <a href="/series/ai-platform-engineering/"
+            <a href="/series/aaif/"
               class="inline-block px-3 py-1 text-sm font-medium bg-secondary/10 dark:bg-secondary/20 text-secondary dark:text-purple-400 rounded-full hover:bg-secondary/20 dark:hover:bg-secondary/30 transition-colors no-underline">
-              📚 Series: AI Platform Engineering
+              📚 Series: AAIF
             </a>
             
             
@@ -658,7 +683,7 @@ In the previous post, we established that AI platforms are not web platforms wit
           
           <div
             class="text-base sm:text-lg md:text-xl text-gray-700 dark:text-dark-text-secondary italic border-l-4 border-primary dark:border-blue-400 pl-4 sm:pl-6 py-2 mb-6 sm:mb-8 bg-gray-50 dark:bg-dark-bg-tertiary rounded-r">
-            MLOps was built on a single load-bearing assumption: that you train the model. Foundation models broke it, and the discipline had to become something else.
+            In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic&#39;s Model Context Protocol (MCP), Block&#39;s goose and OpenAI&#39;s AGENTS.md. As of this writing, today. AAIF hosts ten projects.
           </div>
           
         </header>
@@ -669,114 +694,6 @@ In the previous post, we established that AI platforms are not web platforms wit
 
   
   
-  
-    <aside class="bg-gradient-to-br from-secondary/5 to-primary/5 dark:from-secondary/10 dark:to-primary/10 rounded-lg shadow-md dark:shadow-2xl dark:shadow-black/20 p-4 mb-6 border border-secondary/20 dark:border-secondary/30">
-      
-      <button
-        class="flex items-center justify-between w-full text-left font-semibold text-base text-gray-900 dark:text-dark-text hover:text-secondary dark:hover:text-purple-400 transition-colors"
-        aria-expanded="false"
-        aria-controls="series-content"
-      >
-        <span class="flex items-center">
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-          </svg>
-          Series: AI Platform Engineering
-        </span>
-        <svg
-          id="series-chevron"
-          class="w-4 h-4 transform transition-transform -rotate-90"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </button>
-
-      
-      <p class="text-xs text-gray-600 dark:text-dark-text-secondary mt-2 mb-2 collapsed" id="series-description">
-        Part of a 3-part series
-      </p>
-
-      
-      <nav id="series-content" class="series-content collapsed mt-1">
-        <ol class="space-y-3">
-          
-            <li class="flex items-start">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-secondary/20 dark:bg-secondary/30 text-secondary dark:text-purple-400 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">
-                1
-              </span>
-              <div class="flex-grow">
-                
-                  <a href="https://ravichaganti.com/blog/ai-platform-engineering-the-platform-layer/" class="text-gray-700 dark:text-dark-text-secondary hover:text-secondary dark:hover:text-purple-400 transition-colors no-underline hover:underline">
-                    AI Platform Engineering: The Platform Layer
-                  </a>
-                
-                <p class="text-xs text-gray-500 dark:text-dark-text-muted mt-1">Feb 1, 2026</p>
-              </div>
-            </li>
-          
-            <li class="flex items-start">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-secondary/20 dark:bg-secondary/30 text-secondary dark:text-purple-400 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">
-                2
-              </span>
-              <div class="flex-grow">
-                
-                  <a href="https://ravichaganti.com/blog/ai-platform-engineering-why-ai-platforms-are-different-from-web-platforms/" class="text-gray-700 dark:text-dark-text-secondary hover:text-secondary dark:hover:text-purple-400 transition-colors no-underline hover:underline">
-                    AI Platform Engineering: Why AI Platforms are different from web platforms
-                  </a>
-                
-                <p class="text-xs text-gray-500 dark:text-dark-text-muted mt-1">Feb 3, 2026</p>
-              </div>
-            </li>
-          
-            <li class="flex items-start">
-              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-secondary/20 dark:bg-secondary/30 text-secondary dark:text-purple-400 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">
-                3
-              </span>
-              <div class="flex-grow">
-                
-                  <span class="font-bold text-secondary dark:text-purple-400">
-                    AI Platform Engineering: How MLOps became platform engineering
-                    <span class="text-xs ml-2 px-2 py-0.5 bg-secondary dark:bg-purple-600 text-white rounded">You are here</span>
-                  </span>
-                
-                <p class="text-xs text-gray-500 dark:text-dark-text-muted mt-1">Feb 6, 2026</p>
-              </div>
-            </li>
-          
-        </ol>
-
-        
-        <div class="mt-6 pt-6 border-t border-secondary/20 dark:border-secondary/30 grid grid-cols-2 gap-4">
-          
-          
-            
-          
-            
-          
-            
-              
-            
-          
-
-          
-          
-            
-            <a href="https://ravichaganti.com/blog/ai-platform-engineering-why-ai-platforms-are-different-from-web-platforms/" class="flex items-center text-sm text-gray-700 dark:text-dark-text-secondary hover:text-secondary dark:hover:text-purple-400 transition-colors no-underline group">
-              <svg class="w-4 h-4 mr-1 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-              </svg>
-              <span class="truncate">AI Platform Engineering: Why AI Platforms are different from web platforms</span>
-            </a>
-          
-
-          
-          
-        </div>
-      </nav>
-    </aside>
   
 
 
@@ -814,14 +731,17 @@ In the previous post, we established that AI platforms are not web platforms wit
       <nav id="toc-content" class="toc-content collapsed text-sm mt-3">
         <nav id="TableOfContents">
   <ul>
-    <li><a href="#models-as-science-projects">Models as science projects</a></li>
-    <li><a href="#the-mlops-era">The MLOps era</a></li>
-    <li><a href="#the-assumption-breaks">The assumption breaks</a></li>
-    <li><a href="#meanwhile-platform-engineering-grew-up">Meanwhile, platform engineering grew up</a></li>
-    <li><a href="#where-the-two-meet">Where the two meet</a></li>
-    <li><a href="#what-actually-changed">What actually changed</a></li>
-    <li><a href="#key-takeaways">Key takeaways</a></li>
-    <li><a href="#whats-next">What&rsquo;s next</a></li>
+    <li><a href="#the-agent-stack">The agent stack</a>
+      <ul>
+        <li><a href="#what-the-agent-knows">What the agent knows</a></li>
+        <li><a href="#the-agent">The agent</a></li>
+        <li><a href="#how-the-agent-reaches-models">How the agent reaches models</a></li>
+        <li><a href="#how-the-agent-connects">How the agent connects</a></li>
+        <li><a href="#who-governs-the-agent-traffic">Who governs the agent traffic</a></li>
+        <li><a href="#where-the-agent-runs-and-learns">Where the agent runs and learns</a></li>
+      </ul>
+    </li>
+    <li><a href="#how-projects-grow-at-aaif">How projects grow at AAIF</a></li>
   </ul>
 </nav>
       </nav>
@@ -896,116 +816,208 @@ In the previous post, we established that AI platforms are not web platforms wit
 
         
         <div class="prose prose-sm sm:prose-base md:prose-lg max-w-none mb-8 sm:mb-10 md:mb-12">
-          <p>There is a particular kind of engineering pain that comes from inheriting someone else&rsquo;s model. You get a file. You get a <code>requirements.txt</code> that no longer resolves. And you get a number, 94% accuracy, that you have no way to reproduce, because the data that produced it lived in a notebook cell that has since been overwritten.</p>
-<p>For most of the 2010s, that was the state of the art.</p>
-<p>In the <a href="/blog/ai-platform-engineering-why-ai-platforms-are-different-from-web-platforms/">previous post</a>, we established that AI platforms are not web platforms with a GPU bolted on. But that leaves an obvious objection: we already had a discipline for operationalizing machine learning. We called it MLOps, we spent years building it, and it worked. Why isn&rsquo;t it enough?</p>
-<p>The answer is that MLOps rested on an assumption that quietly ceased to hold.</p>
-<h2 id="models-as-science-projects">Models as science projects</h2>
-<p>Before roughly 2018, machine learning was a research practice wearing an engineering costume. Data scientists worked in notebooks on their laptops or on one shared, over-provisioned server. The deployment strategy was to serialize the model—usually a pickle file—wrap it in Flask, and hand it to a software engineer who had no idea what was inside it.</p>
-<p>There was no version control for data. No automated testing for drift. No CI for model artifacts. When something broke in production, debugging meant tracing backward through undocumented notebook cells, if they still existed.</p>
-<p>The remarkable thing is that the problem was named very early, and named precisely. In 2015, a team at Google published <a href="https://papers.neurips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems.pdf">Hidden Technical Debt in Machine Learning Systems</a>—the paper with the diagram everyone has since reproduced, where the box labeled &ldquo;ML Code&rdquo; is a small square surrounded by much larger boxes: configuration, data collection, feature extraction, serving infrastructure, monitoring, process management.</p>
-<p>The paper&rsquo;s argument was that the model is the easy part. The system around it is where the cost lives.</p>
-<p>That paper is over a decade old, and it is still one of the most accurate things ever written about this field. What it did not come with was tooling.</p>
-<h2 id="the-mlops-era">The MLOps era</h2>
-<p>Tooling arrived about three years later. Kubeflow&rsquo;s first release landed in April 2018; MLflow was announced at that year&rsquo;s Spark + AI Summit. Within a couple of years, there was a recognizable stack: experiment tracking, model registries, feature stores, pipeline orchestrators, and CI that tested both data and code.</p>
-<p>MLOps worked. It took what software engineering had spent twenty years learning—version control, reproducible builds, automated testing, staged deployment—and applied it to a domain that had been running on notebooks and good intentions. If you have ever been handed a model with a lineage you could actually trace, you are enjoying the results of that decade.</p>
-<p>But look closely at what every one of those tools was organized around.</p>
-<p>Experiment tracking assumes you are running experiments. A model registry assumes you are producing models. Feature stores assume you are engineering features for training. Pipeline orchestrators assume there is a training pipeline to orchestrate.</p>
-<p><strong>MLOps was built on the assumption that you train the model.</strong></p>
-<p>For the entire period in which the discipline was designed, that assumption was so obviously true that nobody thought to write it down. Which is exactly what makes it dangerous. Load-bearing assumptions are invisible right up until the moment they fail.</p>
-<h2 id="the-assumption-breaks">The assumption breaks</h2>
-<p>Most teams building AI applications today do not train models.</p>
-<p>They take a model somebody else trained, such as Llama, Qwen, DeepSeek, or something frontier, and put it behind an API, then adapt it: prompting, retrieval, tool wiring, and occasionally a LoRA adapter fitted to a base they did not create and could not afford to.</p>
-<p>When you stop training, the hard problems move. They do not get easier; they relocate:</p>
+          <p>In December 2025 the <a href="https://www.linuxfoundation.org/">Linux Foundation</a> launched the <a href="https://aaif.io/">Agentic AI Foundation (AAIF)</a> with three projects: Anthropic&rsquo;s Model Context Protocol (MCP), Block&rsquo;s goose and OpenAI&rsquo;s AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack.</p>
+<p>In general, every agent platform has to answer the same handful of questions:</p>
 <ul>
-<li>From <em>&ldquo;can I reproduce this training run?&rdquo;</em> to <em>&ldquo;can I serve seventy billion parameters inside a latency budget without going bankrupt?&rdquo;</em></li>
-<li>From <em>&ldquo;is my feature pipeline correct?&rdquo;</em> to <em>&ldquo;is my KV cache actually being reused, or am I paying to recompute the same system prompt ten thousand times a day?&rdquo;</em></li>
-<li>From <em>&ldquo;which experiment won?&rdquo;</em> to <em>&ldquo;which of my forty tenants is sitting on the GPU right now, and should they be?&rdquo;</em></li>
+<li>What does the agent know before it starts?</li>
+<li>How does it reach models, tools and other agents?</li>
+<li>Who governs that traffic?</li>
+<li>Where does the agent run its code, and where does it learn?</li>
 </ul>
-<p>None of those are model-lifecycle questions. They are systems questions, and specifically, they are questions about hardware you cannot pretend isn&rsquo;t there.</p>
-<p>The industry&rsquo;s first attempt to name this was &ldquo;LLMOps.&rdquo; It didn&rsquo;t stick, and it deserved not to. It was the same shape of thinking with a new prefix. The problem was never that MLOps needed LLM-specific plugins. The problem was that the center of gravity had moved from the training loop to the inference runtime, and an inference runtime is a fundamentally different kind of system: long-lived, stateful, memory-bound, and expensive by the second rather than by the run.</p>
-<!-- TODO (Ravi): this section is where a first-hand story lands hardest — a specific moment when an MLOps-shaped tool or process visibly failed against an inference-shaped problem. One paragraph, concrete, with a number in it. I've deliberately not invented one. -->
-<h2 id="meanwhile-platform-engineering-grew-up">Meanwhile, platform engineering grew up</h2>
-<p>While MLOps was experiencing an identity crisis, a separate movement had been maturing within mainstream software engineering.</p>
-<p>Platform engineering emerged from a plain observation: infrastructure complexity is real and largely irreducible, so making every application team absorb it individually is enormously wasteful. Instead, you build a team whose <em>product</em> is a paved road—an internal developer platform with golden paths, sensible defaults, and self-service interfaces—and you treat the engineers who walk that road as customers rather than ticket-filers.</p>
-<p>The discipline brought a genuinely useful vocabulary: cognitive load as a thing you can budget, platform-as-product rather than platform-as-project, the golden path as an artifact you deliberately design.</p>
-<p>That thinking transfers. But it needs one important amendment before it survives contact with a GPU.</p>
-<h2 id="where-the-two-meet">Where the two meet</h2>
-<p>AI platform engineering is what you get when platform engineering <em>practice</em> is applied to the MLOps <em>problem domain</em>—with the amendment.</p>
-<p>Classical platform engineering aims to hide the infrastructure. That is the entire point of a PaaS: you should not need to know or care which machine your container landed on.</p>
-<p><strong>You cannot do that with an AI platform, and more importantly, you should not try.</strong></p>
-<p>Hardware characteristics leak upward into application behavior in ways that are not incidental:</p>
-<ul>
-<li>Available VRAM determines the context length you can offer your users.</li>
-<li>The quantization you chose to fit the model on the box changes output quality.</li>
-<li>Batch size sits directly on the trade-off between throughput and the latency a user feels.</li>
-<li>Interconnect topology determines whether a given model can be served at acceptable speed at all.</li>
-</ul>
-<p>An AI platform that successfully hides all of this produces application teams who cannot reason about their own system&rsquo;s behavior. They will not understand why latency doubled, why quality drifted after a deployment, or why their bill tripled—because you carefully removed every cue.</p>
-<p>So the job is not to hide the hardware. It is to expose a <em>curated</em> set of hardware realities—the ones that genuinely change application design—and absorb everything else. Which realities make that list is the hardest judgment call in this discipline, and most of the rest of this series is an argument about where to draw that line.</p>
-<h2 id="what-actually-changed">What actually changed</h2>
+<p>Each AAIF project answers one of these questions. In this article, part of a series on AAIF-hosted projects, I intend to map all ten existing projects onto that stack, show where they connect and overlap, and suggest where to start depending on what you build. In this series, I work through the projects hands-on, from an infrastructure architect&rsquo;s point of view: deployment, governance and running them in production.</p>
+<p>AAIF grew in five steps, and each filled a gap: first tool use, then traffic, then agent-to-agent communication, then a second gateway, then skills, model APIs, sandboxes and training in one go.</p>
 <table>
 	<thead>
 			<tr>
-					<th style="text-align: left"></th>
-					<th style="text-align: left">MLOps</th>
-					<th style="text-align: left">AI Platform Engineering</th>
+					<th>When</th>
+					<th>Project</th>
+					<th>Contributed by</th>
+					<th>Gap it filled</th>
 			</tr>
 	</thead>
 	<tbody>
 			<tr>
-					<td style="text-align: left"><strong>Central artifact</strong></td>
-					<td style="text-align: left">The trained model</td>
-					<td style="text-align: left">The running workload</td>
+					<td>Dec 9, 2025</td>
+					<td>MCP, goose, AGENTS.md</td>
+					<td>Anthropic, Block, OpenAI</td>
+					<td>Tool access, a reference agent, repo instructions for coding agents</td>
 			</tr>
 			<tr>
-					<td style="text-align: left"><strong>Core question</strong></td>
-					<td style="text-align: left">Can I reproduce this?</td>
-					<td style="text-align: left">Can I serve this, affordably, to many teams?</td>
+					<td>Jun 4, 2026</td>
+					<td>agentgateway</td>
+					<td>Solo.io</td>
+					<td>A gateway built for agent traffic</td>
 			</tr>
 			<tr>
-					<td style="text-align: left"><strong>Optimizes for</strong></td>
-					<td style="text-align: left">Reproducibility and lineage</td>
-					<td style="text-align: left">Utilization, latency, cost per token</td>
+					<td>Aug 17, 2026</td>
+					<td>A2A</td>
+					<td>Google, via the Linux Foundation</td>
+					<td>Agents talking to other agents</td>
 			</tr>
 			<tr>
-					<td style="text-align: left"><strong>Assumes</strong></td>
-					<td style="text-align: left">You train the model</td>
-					<td style="text-align: left">You mostly adapt and serve someone else&rsquo;s</td>
+					<td>Sep 9, 2026</td>
+					<td>Agent Router (formerly Envoy AI Gateway)</td>
+					<td>Tetrate, Bloomberg</td>
+					<td>An Envoy-based gateway for models and MCP tools</td>
 			</tr>
 			<tr>
-					<td style="text-align: left"><strong>Hardware is</strong></td>
-					<td style="text-align: left">An implementation detail</td>
-					<td style="text-align: left">A first-class design constraint</td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>Unit of work</strong></td>
-					<td style="text-align: left">A pipeline run</td>
-					<td style="text-align: left">A long-lived service—and now, an agent session</td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>Primary consumer</strong></td>
-					<td style="text-align: left">Data scientists</td>
-					<td style="text-align: left">Application teams</td>
+					<td>Oct 22, 2026</td>
+					<td>Agent Skills, Open Responses, OpenEnv, OpenSandbox</td>
+					<td>Anthropic, OpenAI, Hugging Face, Alibaba</td>
+					<td>Reusable know-how, a common model API, training environments, safe execution</td>
 			</tr>
 	</tbody>
 </table>
-<p>One clarification worth making, because this gets overstated: MLOps did not become wrong. If you fine-tune anything, you still need experiment tracking, a registry, and honest lineage. What changed is its scope. MLOps went from being the whole discipline to a subsystem within a larger platform. This is an important one, but no longer the organizing principle.</p>
-<h2 id="key-takeaways">Key takeaways</h2>
-<ul>
-<li><strong>MLOps rested on one load-bearing assumption</strong>—that you train the model—and foundation models broke it. Every tool in the classical stack is organized around a training loop that most teams no longer run.</li>
-<li><strong>The bottleneck moved from the training loop to the inference runtime.</strong> That is a different kind of system: long-lived, stateful, memory-bound, expensive by the second.</li>
-<li><strong>&ldquo;LLMOps&rdquo; was a renaming, not a rethink.</strong> The gap was structural, not a missing plugin.</li>
-<li><strong>Platform engineering supplied the missing practice</strong>: golden paths, platform-as-product, cognitive load as a budget.</li>
-<li><strong>The amendment is that you don&rsquo;t hide the hardware.</strong> You expose a curated set of the hardware realities that change application design, and absorb the rest.</li>
-</ul>
-<h2 id="whats-next">What&rsquo;s next</h2>
-<p>We now know how the discipline came to be and why it needed a new name. That leaves the practical question: what actually goes into one of these platforms?</p>
-<p>In the next part of this series, we&rsquo;ll open it up and walk through the subsystems an AI platform is built from—what each one owns, and which ones you genuinely need on day one.</p>
+<p>The last wave matters most for the shape of the stack. Before October, AAIF covered how agents connect. After it, AAIF also covers what agents know, how they call models, where they run code and how they are trained.</p>
+<h2 id="the-agent-stack">The agent stack</h2>
+<p><figure class="figure " style="max-width: 500; height: 50%; margin: 1.5rem auto;">
+  <a href="/images/aaif-10-overview.png" class="glightbox" data-gallery="post-images" data-glightbox="description: " style="display: block; height: 100%;">
+    <img src="/images/aaif-10-overview.png" alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+  </a></figure>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css">
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script>
+  
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const lightbox = GLightbox({
+        selector: '.glightbox',
+        touchNavigation: true,
+        loop: true,
+        autoplayVideos: true,
+        zoomable: true,
+        draggable: true,
+        closeButton: true,
+        moreLength: 0
+      });
+    });
+  </script></p>
+<p>Reading this image top down, we see knowledge entering the agent from above. The agent runs code in one environment and learns in another. Every call it makes to a model, a tool or another agent crosses the gateway layer. Goose sits in the runtime slot because it is the runtime AAIF hosts; any agent framework can take its place. Five of the ten are specifications, and five are running software. Keep that split in mind: you contribute to a spec through proposals, SDKs and conformance work, and to software through code, docs and deployment guides.</p>
+<h3 id="what-the-agent-knows">What the agent knows</h3>
+<p><a href="https://github.com/agentsmd/agents.md">AGENTS.md</a> is a plain Markdown file in a repository that tells coding agents how the project works: how to build, test and follow its conventions. It always loads and is deliberately simple.</p>
+<p><a href="https://github.com/agentskills/agentskills">Agent Skills</a> packages instructions, scripts and resources into a folder that an agent loads only when a task needs it. Anthropic launched it in 2025 and donated it in October 2026; more than 70 agent platforms support the format. The difference from AGENTS.md is timing: AGENTS.md is context for every turn; a skill is a procedure pulled in on demand.</p>
+<h3 id="the-agent">The agent</h3>
+<p><a href="https://github.com/aaif-goose/goose">goose</a> is an open-source agent written in Rust, with a desktop app, a CLI and an API. It works with 15+ model providers, runs reusable YAML workflows called recipes, and can spawn subagents. Within AAIF it plays a second role: it is where new MCP ideas, such as MCP Apps and the Agent Client Protocol (ACP), reach real users first. goose is not the only runtime you can use with the rest of the stack; it is the one AAIF hosts.</p>
+<h3 id="how-the-agent-reaches-models">How the agent reaches models</h3>
+<p><a href="https://github.com/openresponses/openresponses">Open Responses</a> is an open specification for a multi-provider LLM API, based on OpenAI&rsquo;s Responses API. It defines a shared request and response schema, consistent streaming events and tool calls, with provider-specific extensions named so they don&rsquo;t collide. Databricks Model Serving and Vercel AI Gateway already expose it. Because it lives at the API layer, adopting it needs no change to the models themselves.</p>
+<h3 id="how-the-agent-connects">How the agent connects</h3>
+<p><a href="https://github.com/modelcontextprotocol">MCP</a> connects agents to tools and data. The 2026-07-28 release is its biggest revision since launch: the protocol core is now stateless, with no initialize handshake and no session id. Requests carry Mcp-Method and Mcp-Name headers, and an Extensions track brings in Tasks for long-running work and MCP Apps for interactive UIs.</p>
+<p><a href="https://github.com/a2aproject/A2A">A2A</a> connects agents to other agents across frameworks and vendors. Each agent publishes an agent card describing what it can do and how to reach it, which enables discovery and task delegation. Google launched A2A in April 2025; version 1.0 shipped in March 2026 and it joined AAIF in August.</p>
+<p>A simple rule: MCP is how an agent uses a tool; A2A is how an agent hands work to a peer.</p>
+<h3 id="who-governs-the-agent-traffic">Who governs the agent traffic</h3>
+<p><a href="https://github.com/agentgateway/agentgateway">agentgateway</a> is a control plane plus a data plane written in Rust. It handles MCP, A2A, LLM, HTTP and gRPC traffic through one gateway, with authentication, RBAC, rate limits and observability. Solo.io built it using lessons from Istio&rsquo;s ztunnel.</p>
+<p><a href="https://github.com/theagentrouter/agent-router">Agent Router</a>, formerly Envoy AI Gateway, is a control plane on top of Envoy. Developers get an OpenAI-compatible model API and an MCP gateway; platform teams get token limits, provider routing and automatic failover. It arrived at AAIF with stable 1.x releases and production users including Bloomberg, Tencent Cloud and Nutanix.</p>
+<p>This is a real overlap, and it comes from different directions.</p>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>agentgateway</th>
+					<th>Agent Router</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Data plane</td>
+					<td>New, written in Rust</td>
+					<td>Envoy (&ldquo;Agent Router controls, Envoy carries&rdquo;)</td>
+			</tr>
+			<tr>
+					<td>Traffic</td>
+					<td>MCP, A2A, LLM, HTTP, gRPC</td>
+					<td>OpenAI-compatible model API, MCP</td>
+			</tr>
+			<tr>
+					<td>Design centre</td>
+					<td>One gateway for API and agent traffic, per-session tool authorization</td>
+					<td>Platform controls on a proven proxy: token limits, provider failover</td>
+			</tr>
+			<tr>
+					<td>Lineage</td>
+					<td>Solo.io, Istio ambient (ztunnel)</td>
+					<td>Bloomberg and Tetrate, a former Envoy sub-project</td>
+			</tr>
+	</tbody>
+</table>
+<p>If you already run Envoy Gateway, Agent Router fits what you have. If you want one proxy for agent-to-agent, tool and ordinary API traffic, agentgateway is built for that. I will cover both in the same workload later in this series.</p>
+<h3 id="where-the-agent-runs-and-learns">Where the agent runs and learns</h3>
+<p><a href="https://github.com/opensandbox-group/OpenSandbox">OpenSandbox</a> gives AI applications isolated places to run code. Its protocol is a set of OpenAPI specifications: a lifecycle API to create, pause, snapshot and delete sandboxes, and an execution API to run commands, handle files and keep sessions open. A small daemon, execd, runs inside each sandbox, with Docker and Kubernetes backends behind the same interface.</p>
+<p><a href="https://github.com/huggingface/OpenEnv">OpenEnv</a> is a framework and hub for reinforcement-learning environments. Each environment is a containerized service with a Gym-style API: <code>reset()</code> starts an episode, <code>step()</code> submits an action, <code>state()</code> reads state. Some environments expose their tools over MCP. Its contributors include Hugging Face, Microsoft, Meta-PyTorch and Modal.</p>
+<h2 id="how-projects-grow-at-aaif">How projects grow at AAIF</h2>
+<p>AAIF admits projects at one of three stages: <strong>Sandbox</strong>, <strong>Growth</strong> and <strong>Impact</strong>. Sandbox arrived in September 2026 for projects that are early but real: a working implementation, an active named maintainer, and early outside interest.</p>
+<p>To move from Sandbox to Growth, a project needs production use by two unaffiliated organizations, commits from two or more organizations over six months, and a growth plan accepted by a Technical Committee sponsor. Sandbox projects get a six-month check-in and a twelve-month review, and AAIF does not fund them. For anyone choosing what to build on, this matters more than any single feature: the stage tells you how many organizations stand behind a project, not just which one donated it. To start, pick the layer closest to what you build, run that project from its own docs, and only then branch out.</p>
+<table>
+	<thead>
+			<tr>
+					<th>If you build</th>
+					<th>Start with</th>
+					<th>First step</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Apps and agents</td>
+					<td><a href="https://github.com/modelcontextprotocol">MCP</a>, then <a href="https://github.com/aaif-goose/goose">goose</a></td>
+					<td>Write a small MCP server in your SDK of choice and connect it to goose</td>
+			</tr>
+			<tr>
+					<td>Coding workflows</td>
+					<td><a href="https://github.com/agentsmd/agents.md">AGENTS.md</a>, <a href="https://github.com/agentskills/agentskills">Agent Skills</a></td>
+					<td>Add an AGENTS.md to a repo you own; package one repeated task as a skill</td>
+			</tr>
+			<tr>
+					<td>Multi-agent systems</td>
+					<td><a href="https://github.com/a2aproject/A2A">A2A</a></td>
+					<td>Publish an agent card for one agent and call it from another framework</td>
+			</tr>
+			<tr>
+					<td>Platforms and infrastructure</td>
+					<td><a href="https://github.com/agentgateway/agentgateway">agentgateway</a>, <a href="https://github.com/theagentrouter/agent-router">Agent Router</a></td>
+					<td>Put a gateway in front of one MCP server and one model provider</td>
+			</tr>
+			<tr>
+					<td>Secure execution</td>
+					<td><a href="https://github.com/opensandbox-group/OpenSandbox">OpenSandbox</a></td>
+					<td>Run its Docker backend locally, then try the Kubernetes backend</td>
+			</tr>
+			<tr>
+					<td>Model APIs</td>
+					<td><a href="https://github.com/openresponses/openresponses">Open Responses</a></td>
+					<td>Read the spec against the API your app already uses</td>
+			</tr>
+			<tr>
+					<td>Training and evaluation</td>
+					<td><a href="https://github.com/huggingface/OpenEnv">OpenEnv</a></td>
+					<td>Run one environment and step through an episode</td>
+			</tr>
+	</tbody>
+</table>
+<p>To contribute, the easiest first rung is the same everywhere: follow the getting-started docs exactly and file or fix whatever trips you up. Each repo&rsquo;s CONTRIBUTING.md has the rest. For the wider ecosystem, the <a href="https://github.com/aaif/aaif-landscape">AAIF landscape</a> maps the projects around these ten.</p>
+<p>Follow this series to learn more about AAIF projects.</p>
 
         </div>
 
         
+        
+        <div class="mb-8">
+          <h3 class="text-sm font-semibold text-gray-600 dark:text-dark-text-secondary mb-3">Tags:</h3>
+          <div class="flex flex-wrap gap-2">
+            
+            <a href="/tags/agents/"
+              class="inline-block px-3 py-1 text-sm bg-gray-100 dark:bg-dark-bg-tertiary text-gray-700 dark:text-dark-text rounded hover:bg-gray-200 dark:hover:bg-dark-border transition-colors no-underline">
+              #agents
+            </a>
+            
+            <a href="/tags/aaif/"
+              class="inline-block px-3 py-1 text-sm bg-gray-100 dark:bg-dark-bg-tertiary text-gray-700 dark:text-dark-text rounded hover:bg-gray-200 dark:hover:bg-dark-border transition-colors no-underline">
+              #aaif
+            </a>
+            
+          </div>
+        </div>
         
 
         
@@ -1026,7 +1038,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </button>
 
     
-    <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Fai-platform-engineering-how-mlops-became-platform-engineering%2F&text=AI&#43;Platform&#43;Engineering%3A&#43;How&#43;MLOps&#43;became&#43;platform&#43;engineering"
+    <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Faaif-eco-system-one-agent-stack%2F&text=The&#43;AAIF&#43;Ecosystem%3A&#43;10&#43;Projects%2C&#43;One&#43;Agent&#43;Stack"
       target="_blank" rel="noopener noreferrer"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-[#1DA1F2] text-[#1DA1F2] flex items-center justify-center transition-all no-underline shadow-sm hover:shadow-md hover:bg-[#1DA1F2] hover:text-white hover:scale-105"
       aria-label="Share on Twitter" title="Share on Twitter">
@@ -1037,7 +1049,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </a>
 
     
-    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Fai-platform-engineering-how-mlops-became-platform-engineering%2F" target="_blank"
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Faaif-eco-system-one-agent-stack%2F" target="_blank"
       rel="noopener noreferrer"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-[#0077B5] text-[#0077B5] flex items-center justify-center transition-all no-underline shadow-sm hover:shadow-md hover:bg-[#0077B5] hover:text-white hover:scale-105"
       aria-label="Share on LinkedIn" title="Share on LinkedIn">
@@ -1048,7 +1060,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </a>
 
     
-    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fravichaganti.com%2Fblog%2Fai-platform-engineering-how-mlops-became-platform-engineering%2F" target="_blank"
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fravichaganti.com%2Fblog%2Faaif-eco-system-one-agent-stack%2F" target="_blank"
       rel="noopener noreferrer"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-[#1877F2] text-[#1877F2] flex items-center justify-center transition-all no-underline shadow-sm hover:shadow-md hover:bg-[#1877F2] hover:text-white hover:scale-105"
       aria-label="Share on Facebook" title="Share on Facebook">
@@ -1059,7 +1071,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </a>
 
     
-    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Fai-platform-engineering-how-mlops-became-platform-engineering%2F&title=AI&#43;Platform&#43;Engineering%3A&#43;How&#43;MLOps&#43;became&#43;platform&#43;engineering"
+    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fravichaganti.com%2Fblog%2Faaif-eco-system-one-agent-stack%2F&title=The&#43;AAIF&#43;Ecosystem%3A&#43;10&#43;Projects%2C&#43;One&#43;Agent&#43;Stack"
       target="_blank" rel="noopener noreferrer"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-[#FF4500] text-[#FF4500] flex items-center justify-center transition-all no-underline shadow-sm hover:shadow-md hover:bg-[#FF4500] hover:text-white hover:scale-105"
       aria-label="Share on Reddit" title="Share on Reddit">
@@ -1070,7 +1082,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </a>
 
     
-    <a href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fravichaganti.com%2Fblog%2Fai-platform-engineering-how-mlops-became-platform-engineering%2F&t=AI&#43;Platform&#43;Engineering%3A&#43;How&#43;MLOps&#43;became&#43;platform&#43;engineering"
+    <a href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fravichaganti.com%2Fblog%2Faaif-eco-system-one-agent-stack%2F&t=The&#43;AAIF&#43;Ecosystem%3A&#43;10&#43;Projects%2C&#43;One&#43;Agent&#43;Stack"
       target="_blank" rel="noopener noreferrer"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-[#FF6600] text-[#FF6600] flex items-center justify-center transition-all no-underline shadow-sm hover:shadow-md hover:bg-[#FF6600] hover:text-white hover:scale-105"
       aria-label="Share on Hacker News" title="Share on Hacker News">
@@ -1080,7 +1092,7 @@ In the previous post, we established that AI platforms are not web platforms wit
     </a>
 
     
-    <button onclick="copyToClipboard('https:\/\/ravichaganti.com\/blog\/ai-platform-engineering-how-mlops-became-platform-engineering\/')"
+    <button onclick="copyToClipboard('https:\/\/ravichaganti.com\/blog\/aaif-eco-system-one-agent-stack\/')"
       class="w-12 h-12 rounded-full bg-white dark:bg-dark-bg-secondary border-2 border-amber-500 text-amber-500 flex items-center justify-center transition-all shadow-sm hover:shadow-md hover:bg-amber-500 hover:text-white hover:scale-105"
       aria-label="Copy link" title="Copy link" id="copy-link-btn">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1097,9 +1109,9 @@ In the previous post, we established that AI platforms are not web platforms wit
   function shareNative() {
     if (navigator.share) {
       navigator.share({
-        title: 'AI Platform Engineering: How MLOps became platform engineering',
-        text: 'MLOps was built on a single load-bearing assumption: that you train the model. Foundation models broke it, and the discipline had to become something else.',
-        url: 'https:\/\/ravichaganti.com\/blog\/ai-platform-engineering-how-mlops-became-platform-engineering\/'
+        title: 'The AAIF Ecosystem: 10 Projects, One Agent Stack',
+        text: 'In December 2025 the Linux Foundation launched the Agentic AI Foundation (AAIF) with three projects: Anthropic\u0027s Model Context Protocol (MCP), Block\u0027s goose and OpenAI\u0027s AGENTS.md. As of this writing, today. AAIF hosts ten projects.',
+        url: 'https:\/\/ravichaganti.com\/blog\/aaif-eco-system-one-agent-stack\/'
       }).catch(function (error) {
         console.log('Error sharing:', error);
       });
@@ -1153,19 +1165,12 @@ In the previous post, we established that AI platforms are not web platforms wit
     
     
       
-    
-      
-    
-      
         
       
     
 
     
     
-      
-        
-        
       
       
     
@@ -1176,29 +1181,20 @@ In the previous post, we established that AI platforms are not web platforms wit
     
     <div class="flex">
       
-        <a href="https://ravichaganti.com/blog/ai-platform-engineering-why-ai-platforms-are-different-from-web-platforms/"
-           class="flex-1 group card hover:shadow-xl transition-all hover:scale-[1.02] no-underline"
-           aria-label="Previous in AI Platform Engineering: AI Platform Engineering: Why AI Platforms are different from web platforms">
+        
+        <div class="flex-1 card bg-gray-50 dark:bg-dark-bg-tertiary opacity-50 cursor-not-allowed">
           <div class="flex items-start gap-3">
-            
-            <div class="flex-shrink-0 text-primary dark:text-blue-400 group-hover:text-secondary dark:group-hover:text-purple-400 transition-colors mt-1">
+            <div class="flex-shrink-0 text-gray-400 dark:text-dark-text-muted mt-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
               </svg>
             </div>
-
-            
-            <div class="flex-1 min-w-0">
-              <p class="text-xs text-gray-500 dark:text-dark-text-muted mb-1 uppercase tracking-wide">Previous in AI Platform Engineering</p>
-              <h3 class="text-base font-bold text-gray-900 dark:text-dark-text mb-2 group-hover:text-primary dark:group-hover:text-blue-400 transition-colors">
-                AI Platform Engineering: Why AI Platforms are different from web platforms
-              </h3>
-              
-                <p class="text-sm text-gray-600 dark:text-dark-text-secondary line-clamp-2">An AI platform is not just a web platform with a GPU attached. The core assumptions that drove web architecture for the last ten years are fundamentally broken when you introduce AI workloads.</p>
-              
+            <div class="flex-1">
+              <p class="text-xs text-gray-400 dark:text-dark-text-muted mb-1 uppercase tracking-wide">No Previous Article</p>
+              <p class="text-sm text-gray-400 dark:text-dark-text-muted">This is the first post</p>
             </div>
           </div>
-        </a>
+        </div>
       
     </div>
 
@@ -1419,15 +1415,15 @@ In the previous post, we established that AI platforms are not web platforms wit
       
         
 <article class="mb-4 pb-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 last:mb-0 last:pb-0">
-  <a href="https://ravichaganti.com/blog/ai-platform-engineering-why-ai-platforms-are-different-from-web-platforms/" class="no-underline block group">
+  <a href="https://ravichaganti.com/blog/connecting-desktop-ai-agents-with-webmcp-local-relay/" class="no-underline block group">
     
     <h4 class="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
-      AI Platform Engineering: Why AI Platforms are different from web platforms
+      Connecting Desktop AI Agents to Hugo with WebMCP Local Relay
     </h4>
 
     
-    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2026-02-03">
-      Feb 3, 2026
+    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2026-10-17">
+      Oct 17, 2026
     </time>
   </a>
 </article>
@@ -1435,15 +1431,47 @@ In the previous post, we established that AI platforms are not web platforms wit
       
         
 <article class="mb-4 pb-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 last:mb-0 last:pb-0">
-  <a href="https://ravichaganti.com/blog/ai-platform-engineering-the-platform-layer/" class="no-underline block group">
+  <a href="https://ravichaganti.com/blog/adding-webmcp-support-to-hugo-static-sites/" class="no-underline block group">
     
     <h4 class="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
-      AI Platform Engineering: The Platform Layer
+      Adding WebMCP Support to Hugo Static Sites
     </h4>
 
     
-    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2026-02-01">
-      Feb 1, 2026
+    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2026-10-12">
+      Oct 12, 2026
+    </time>
+  </a>
+</article>
+
+      
+        
+<article class="mb-4 pb-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 last:mb-0 last:pb-0">
+  <a href="https://ravichaganti.com/blog/building-a-model-context-protocol-server-for-azure/" class="no-underline block group">
+    
+    <h4 class="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
+      Building a Model Context Protocol server for Azure
+    </h4>
+
+    
+    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2025-02-25">
+      Feb 25, 2025
+    </time>
+  </a>
+</article>
+
+      
+        
+<article class="mb-4 pb-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 last:mb-0 last:pb-0">
+  <a href="https://ravichaganti.com/blog/anthropic-model-context-protocol/" class="no-underline block group">
+    
+    <h4 class="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
+      Model Context Protocol by Anthropic for connecting AI models to data
+    </h4>
+
+    
+    <time class="text-xs text-gray-500 dark:text-gray-400" datetime="2025-02-01">
+      Feb 1, 2025
     </time>
   </a>
 </article>
@@ -1469,14 +1497,17 @@ In the previous post, we established that AI platforms are not web platforms wit
   <nav id="sidebar-toc" class="toc-sidebar text-sm max-h-[calc(100vh-200px)] overflow-y-auto custom-scrollbar">
     <nav id="TableOfContents">
   <ul>
-    <li><a href="#models-as-science-projects">Models as science projects</a></li>
-    <li><a href="#the-mlops-era">The MLOps era</a></li>
-    <li><a href="#the-assumption-breaks">The assumption breaks</a></li>
-    <li><a href="#meanwhile-platform-engineering-grew-up">Meanwhile, platform engineering grew up</a></li>
-    <li><a href="#where-the-two-meet">Where the two meet</a></li>
-    <li><a href="#what-actually-changed">What actually changed</a></li>
-    <li><a href="#key-takeaways">Key takeaways</a></li>
-    <li><a href="#whats-next">What&rsquo;s next</a></li>
+    <li><a href="#the-agent-stack">The agent stack</a>
+      <ul>
+        <li><a href="#what-the-agent-knows">What the agent knows</a></li>
+        <li><a href="#the-agent">The agent</a></li>
+        <li><a href="#how-the-agent-reaches-models">How the agent reaches models</a></li>
+        <li><a href="#how-the-agent-connects">How the agent connects</a></li>
+        <li><a href="#who-governs-the-agent-traffic">Who governs the agent traffic</a></li>
+        <li><a href="#where-the-agent-runs-and-learns">Where the agent runs and learns</a></li>
+      </ul>
+    </li>
+    <li><a href="#how-projects-grow-at-aaif">How projects grow at AAIF</a></li>
   </ul>
 </nav>
   </nav>
