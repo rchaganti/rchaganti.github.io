@@ -1,7 +1,7 @@
 # The AAIF Ecosystem: 10 Projects, One Agent Stack
 
 
-In December 2025 the [Linux Foundation](https://www.linuxfoundation.org/) launched the [Agentic AI Foundation (AAIF)](https://aaif.io/) with three projects: Anthropic's Model Context Protocol (MCP), Block's goose and OpenAI's AGENTS.md. As of this writing, today. AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack. 
+In December 2025, the [Linux Foundation](https://www.linuxfoundation.org/) launched the [Agentic AI Foundation (AAIF)](https://aaif.io/) with three projects: Anthropic's Model Context Protocol (MCP), Block's goose and OpenAI's AGENTS.md. As of November 30, 2026, AAIF hosts ten projects. It is not just a list of projects donated to AAIF but should be seen as one agent stack. 
 
 In general, every agent platform has to answer the same handful of questions:
 
@@ -28,7 +28,7 @@ The last wave matters most for the shape of the stack. Before October, AAIF cove
 
 {{< figure src="/images/aaif-10-overview.png" width="500" >}}  {{< load-photoswipe >}}
 
-Reading this image top down, we see knowledge entering the agent from above. The agent runs code in one environment and learns in another. Every call it makes to a model, a tool or another agent crosses the gateway layer. Goose sits in the runtime slot because it is the runtime AAIF hosts; any agent framework can take its place. Five of the ten are specifications, and five are running software. Keep that split in mind: you contribute to a spec through proposals, SDKs and conformance work, and to software through code, docs and deployment guides.
+Reading this image top down, we see knowledge entering the agent from above. The agent runs code in one environment and learns in another. Every call it makes to a model, a tool or another agent crosses the gateway layer. goose sits in the runtime slot because it is the runtime AAIF hosts; any agent framework can take its place. Five of the ten are specifications, and five are running software. Keep that split in mind: you contribute to a spec through proposals, SDKs and conformance work, and to software through code, docs and deployment guides.
 
 ### What the agent knows
 
@@ -79,7 +79,11 @@ If you already run Envoy Gateway, Agent Router fits what you have. If you want o
 
 AAIF admits projects at one of three stages: **Sandbox**, **Growth** and **Impact**. Sandbox arrived in September 2026 for projects that are early but real: a working implementation, an active named maintainer, and early outside interest.
 
-To move from Sandbox to Growth, a project needs production use by two unaffiliated organizations, commits from two or more organizations over six months, and a growth plan accepted by a Technical Committee sponsor. Sandbox projects get a six-month check-in and a twelve-month review, and AAIF does not fund them. For anyone choosing what to build on, this matters more than any single feature: the stage tells you how many organizations stand behind a project, not just which one donated it. To start, pick the layer closest to what you build, run that project from its own docs, and only then branch out.
+To move from Sandbox to Growth, a project needs production use by two unaffiliated organizations, commits from two or more organizations over six months, and a growth plan accepted by a Technical Committee sponsor. Sandbox projects get a six-month check-in and a twelve-month review, and AAIF does not fund them. For anyone choosing what to build on, this matters more than any single feature: the stage tells you how many organizations stand behind a project, not just which one donated it.
+
+## Where to start
+
+Pick the layer closest to what you build, run that project from its own docs, and only then branch out.
 
 | If you build | Start with | First step |
 | --- | --- | --- |
